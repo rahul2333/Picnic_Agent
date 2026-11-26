@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekbasket</title>
+<style>
+  :root { color-scheme: light; font: 16px system-ui; background:#f5f5ec; color:#22352b }
+  body { max-width: 1050px; margin: 3rem auto; padding: 0 1rem }
+  h1 { font: 3.4rem Georgia, serif; margin-bottom: .35rem }
+  main { display:grid; grid-template-columns: 1fr 1.25fr; gap:1rem; margin-top:2rem }
+  section { background:#fffdf7; border:1px solid #c8d4c8; border-radius:14px; padding:1.25rem }
+  section h2 { margin-top:0 }
+  button, input { font:inherit }
+  input[type=text] { width:100%; box-sizing:border-box; padding:.6rem; margin:.5rem 0 }
+  button { background:#214936; color:white; padding:.6rem .8rem; border:0; border-radius:6px; cursor:pointer; margin:.2rem }
+  button:disabled { opacity:.55; cursor:default }
+  table { width:100%; border-collapse:collapse }
+  td, th { padding:.4rem; border-bottom:1px solid #dee5dc; text-align:left }
+  td:last-child, th:last-child { text-align:right }
+  small { color:#4f6055 }
+  @media(max-width:720px) { main {grid-template-columns:1fr} }
+</style>
+<h1>Weekbasket</h1>
+<p>Plan three dinners and review the grocery basket as your week changes.</p>
+<main>
+ <section>
+  <h2>Plan your week</h2>
+  <form id="form">
+   <label for="command">Meal, pantry, budget, or exclusion</label>
+   <input id="command" type="text" maxlength="1000" required placeholder="chickpea rice for 4">
+   <label><input id="model" type="checkbox" checked> Use local intent model for meal wording</label>
+   <p><button>Apply change</button></p>
+  </form>
+  <small>Use “budget 45”, “pantry 100g rijst”, or “no peanut”. Join commands with a semicolon.</small>
+  <p><button id="sample">Load sample week</button><button id="edit">Serve six</button><button id="stock">Simulate stock change</button></p>
+  <div id="goal"></div>
+ </section>
+ <section>
+  <h2>Basket review</h2>
+  <p id="status" role="status" aria-live="polite"></p>
+  <table><thead><tr><th>Product</th><th>Packs</th><th>Total</th></tr></thead><tbody id="basket"></tbody></table>
+  <p><strong id="total"></strong></p>
+  <button id="approve" disabled>Approve draft</button>
+  <p><small>Approving saves a simulated draft.</small></p>
+  <details><summary>Changes and trace</summary><ul id="changes"></ul><small id="trace"></small></details>
+ </section>
+</main>
+<script>
+const element = id => document.getElementById(id);
+const money = cents => new Intl.NumberFormat("en-IE", {style:"currency",currency:"EUR"}).format(cents / 100);
+const reasons = {
+    choose_meals:"Choose a meal to start.", ask_budget:"Enter a weekly budget to review this basket.",
+    missing_eligible_stock:"An ingredient has no eligible stock.", over_budget:"The basket exceeds your budget."
+};
+let state, busy = false;
+async function request(path, data) {
+    const response = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    return result;
+}
+function render(view) {
+    const {draft, goal} = view;
+    element("goal").textContent = Object.entries(goal.meals).map(([meal, servings]) => meal + " × " + servings).join(" · ")
+        + (goal.exclusions.length ? " | Excluded: " + goal.exclusions.join(", ") : "");
+    element("basket").replaceChildren(...draft.lines.map(line => {
+        const row = document.createElement("tr");
+        for (const value of [line.sku, line.quantity + " × " + line.grams_per_pack + " g", money(line.line_cents)]) {
+            row.insertCell().textContent = value;
+        }
+        return row;
+    }));
+    element("total").textContent = money(draft.total_cents) + (goal.budget ? " / " + money(goal.budget) : "");
+    element("status").textContent = view.status ? "Simulated draft approved." :
+        (reasons[draft.reason] || "Ready for your review.") + (draft.missing.length ? " Missing: " + draft.missing.join(", ") : "");
+    element("approve").disabled = !draft.ready || Boolean(view.status);
+    element("changes").replaceChildren(...(view.changes || []).map(change => {
+        const item = document.createElement("li");
+        const describe = line => line ? line.quantity + " pack(s), " + money(line.line_cents) : "absent";
+        item.textContent = change.sku + " · " + describe(change.before) + " → " + describe(change.after);
+        return item;
+    }));
+    element("trace").textContent = "Draft " + view.version + " · Catalog " + draft.snapshot + (view.trace ? " · " + view.trace : "");
+}
+async function act(action, fields = {}) {
+    if (busy) return;
+    busy = true;
+    try {
+        if (!state) state = await request("/sessions", {});
+        if (action) state = await request("/sessions/" + state.session + "/" + action, {version:state.version, ...fields});
+        render(state);
+    } catch (error) {
+        element("status").textContent = error.message;
+    } finally {
+        busy = false;
+    }
+}
+element("form").onsubmit = event => {
+    event.preventDefault();
+    act("edit", {text:element("command").value, model_assist:element("model").checked});
+};
+element("sample").onclick = () => act("edit", {text:"tomato pasta for 4; chickpea rice for 4; spinach tofu for 4; budget 45; pantry 100g rijst; no peanut"});
+element("edit").onclick = () => act("edit", {text:"chickpea rice for 6"});
+element("stock").onclick = () => act("refresh");
+element("approve").onclick = () => act("confirm", {key:crypto.randomUUID()});
+act();
+</script>
+</html>
