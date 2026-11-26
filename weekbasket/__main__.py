@@ -6,6 +6,7 @@ import json
 import logging
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+import webbrowser
 
 from .adapt import IntentClassifier, train
 from .model import Ollama
@@ -91,6 +92,8 @@ def handler_for(service, dense=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--open", action="store_true", dest="open_browser",
+                        help="Open the local app in the default browser")
     parser.add_argument("--db", default="weekbasket.sqlite")
     parser.add_argument("--lexical-only", action="store_true")
     parser.add_argument("--model", help="Optional model already installed in local Ollama")
@@ -112,8 +115,14 @@ def main():
 
         dense = DenseSearch()
     with ThreadingHTTPServer(("127.0.0.1", args.port), handler_for(service, dense)) as server:
-        print(f"Weekbasket: http://127.0.0.1:{server.server_port}", flush=True)
-        server.serve_forever()
+        url = f"http://127.0.0.1:{server.server_port}/"
+        print(f"Weekbasket: {url}", flush=True)
+        if args.open_browser:
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
 
 
 if __name__ == "__main__":

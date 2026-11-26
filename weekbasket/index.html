@@ -22,6 +22,11 @@
 </style>
 <h1>Weekbasket</h1>
 <p>Plan three dinners and review the grocery basket as your week changes.</p>
+<p id="connection" role="status">Connecting to Weekbasket…</p>
+<p id="startup-help" hidden>Double-click <strong>Start Weekbasket.cmd</strong> in the repository, or run
+ <code>python -m weekbasket --open</code> from the repository folder. Then
+ <a href="http://127.0.0.1:8000/">open the local app</a>.</p>
+<noscript><p>Enable JavaScript to use the Weekbasket interface.</p></noscript>
 <main>
  <section>
   <h2>Plan your week</h2>
@@ -31,7 +36,7 @@
    <label><input id="model" type="checkbox" checked> Use local intent model for meal wording</label>
    <p><button>Apply change</button></p>
   </form>
-  <small>Use “budget 45”, “pantry 100g rijst”, “no peanut”, or “keep rice-02”. Join commands with a semicolon.</small>
+  <small>Try “chickpea rice for 4; budget 45”, “pantry 100g rijst”, “no peanut”, or “keep rice-02”.</small>
   <p><button id="sample">Load sample week</button><button id="edit">Serve six</button><button id="stock">Simulate stock change</button></p>
   <div id="goal"></div>
  </section>
@@ -63,11 +68,38 @@ const reasons = {
     locked_product_unavailable:"A locked product cannot meet this need. Unlock it or choose a different pack."
 };
 let state, busy = false;
-async function request(path, data) {
-    const response = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)});
+const controls = [...document.querySelectorAll("main button")];
+const openedAsFile = location.protocol === "file:";
+
+function connection(message, showHelp = false) {
+    element("connection").textContent = message;
+    element("startup-help").hidden = !showHelp;
+}
+
+function setBusy(value) {
+    busy = value;
+    for (const button of controls) button.disabled = value || openedAsFile;
+    element("approve").disabled ||= !state?.draft.ready || Boolean(state?.status);
+}
+
+async function fetchJson(path, options) {
+    let response;
+    try {
+        response = await fetch(path, {...options, signal:AbortSignal.timeout(25000)});
+    } catch (error) {
+        if (error.name === "TimeoutError") throw new Error("Weekbasket took too long to respond. Try again.");
+        throw new Error("The Weekbasket server could not be reached.");
+    }
+    if (!(response.headers.get("Content-Type") || "").includes("application/json")) {
+        throw new Error("This page is being served without the Weekbasket API.");
+    }
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
+    if (!response.ok) throw new Error(result.error || "The server could not complete the request.");
     return result;
+}
+
+async function request(path, data) {
+    return fetchJson(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)});
 }
 function render(view) {
     const {draft, goal} = view;
@@ -94,16 +126,24 @@ function render(view) {
     element("trace").textContent = "Draft " + view.version + " · Catalog " + draft.snapshot + (view.trace ? " · " + view.trace : "");
 }
 async function act(action, fields = {}) {
-    if (busy) return;
-    busy = true;
+    if (busy || openedAsFile) return;
+    setBusy(true);
+    element("status").textContent = action ? "Updating your basket…" : "Starting a shopping session…";
     try {
         if (!state) state = await request("/sessions", {});
         if (action) state = await request("/sessions/" + state.session + "/" + action, {version:state.version, ...fields});
+        connection("Connected to Weekbasket.");
         render(state);
+        if (action === "edit") {
+            element("status").textContent = "Updated your draft. " + element("status").textContent;
+        } else if (action === "refresh") {
+            element("status").textContent = "Stock and prices refreshed. " + element("status").textContent;
+        }
     } catch (error) {
         element("status").textContent = error.message;
+        if (!state) connection("The app could not start here.", true);
     } finally {
-        busy = false;
+        setBusy(false);
     }
 }
 element("form").onsubmit = event => {
@@ -113,16 +153,14 @@ element("form").onsubmit = event => {
 element("sample").onclick = () => act("edit", {text:"tomato pasta for 4; chickpea rice for 4; spinach tofu for 4; budget 45; pantry 100g rijst; no peanut"});
 element("edit").onclick = () => act("edit", {text:"chickpea rice for 6"});
 element("stock").onclick = () => act("refresh");
-element("approve").onclick = () => act("confirm", {key:crypto.randomUUID()});
+element("approve").onclick = () => act("confirm", {key:Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")});
 element("search-form").onsubmit = async event => {
     event.preventDefault();
     if (!state || busy) return;
     const results = element("results");
     try {
         const query = encodeURIComponent(element("search-query").value);
-        const response = await fetch("/sessions/" + state.session + "/search?q=" + query);
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.error);
+        const payload = await fetchJson("/sessions/" + state.session + "/search?q=" + query);
         results.replaceChildren(...payload.products.map(product => {
             const item = document.createElement("li");
             item.textContent = product.sku + " · " + product.grams + " g · " + money(product.cents);
@@ -133,6 +171,11 @@ element("search-form").onsubmit = async event => {
         results.textContent = error.message;
     }
 };
-act();
+if (openedAsFile) {
+    connection("This HTML file needs the local Weekbasket server.", true);
+    setBusy(false);
+} else {
+    act();
+}
 </script>
 </html>

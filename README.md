@@ -9,8 +9,15 @@ It's an independent portfolio prototype for Picnic's
 
 Python 3.11+ is sufficient. The demo and primary evaluation use the standard library.
 
+On Windows, double-click **Start Weekbasket.cmd** from the downloaded or cloned
+repository. It starts the local server and opens the working page in your browser.
+Keep the terminal window open while using the app. Opening the HTML file directly
+shows startup instructions because the page needs the local basket API.
+
+From a terminal in the repository folder:
+
 ```sh
-python -m weekbasket
+python -m weekbasket --open
 ```
 
 Open [the local demo](http://127.0.0.1:8000). Load the sample week, click **Serve
