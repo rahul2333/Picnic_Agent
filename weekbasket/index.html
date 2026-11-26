@@ -31,7 +31,7 @@
    <label><input id="model" type="checkbox" checked> Use local intent model for meal wording</label>
    <p><button>Apply change</button></p>
   </form>
-  <small>Use “budget 45”, “pantry 100g rijst”, or “no peanut”. Join commands with a semicolon.</small>
+  <small>Use “budget 45”, “pantry 100g rijst”, “no peanut”, or “keep rice-02”. Join commands with a semicolon.</small>
   <p><button id="sample">Load sample week</button><button id="edit">Serve six</button><button id="stock">Simulate stock change</button></p>
   <div id="goal"></div>
  </section>
@@ -43,6 +43,15 @@
   <button id="approve" disabled>Approve draft</button>
   <p><small>Approving saves a simulated draft.</small></p>
   <details><summary>Changes and trace</summary><ul id="changes"></ul><small id="trace"></small></details>
+  <details>
+   <summary>Find products</summary>
+   <form id="search-form">
+    <label for="search-query">Ingredient, Dutch name, or SKU</label>
+    <input id="search-query" type="text" maxlength="100" required>
+    <button>Search assortment</button>
+   </form>
+   <ul id="results" aria-live="polite"></ul>
+  </details>
  </section>
 </main>
 <script>
@@ -50,7 +59,8 @@ const element = id => document.getElementById(id);
 const money = cents => new Intl.NumberFormat("en-IE", {style:"currency",currency:"EUR"}).format(cents / 100);
 const reasons = {
     choose_meals:"Choose a meal to start.", ask_budget:"Enter a weekly budget to review this basket.",
-    missing_eligible_stock:"An ingredient has no eligible stock.", over_budget:"The basket exceeds your budget."
+    missing_eligible_stock:"An ingredient has no eligible stock.", over_budget:"The basket exceeds your budget.",
+    locked_product_unavailable:"A locked product cannot meet this need. Unlock it or choose a different pack."
 };
 let state, busy = false;
 async function request(path, data) {
@@ -62,7 +72,8 @@ async function request(path, data) {
 function render(view) {
     const {draft, goal} = view;
     element("goal").textContent = Object.entries(goal.meals).map(([meal, servings]) => meal + " × " + servings).join(" · ")
-        + (goal.exclusions.length ? " | Excluded: " + goal.exclusions.join(", ") : "");
+        + (goal.exclusions.length ? " | Excluded: " + goal.exclusions.join(", ") : "")
+        + (Object.keys(goal.locks).length ? " | Locked: " + Object.values(goal.locks).join(", ") : "");
     element("basket").replaceChildren(...draft.lines.map(line => {
         const row = document.createElement("tr");
         for (const value of [line.sku, line.quantity + " × " + line.grams_per_pack + " g", money(line.line_cents)]) {
@@ -103,6 +114,25 @@ element("sample").onclick = () => act("edit", {text:"tomato pasta for 4; chickpe
 element("edit").onclick = () => act("edit", {text:"chickpea rice for 6"});
 element("stock").onclick = () => act("refresh");
 element("approve").onclick = () => act("confirm", {key:crypto.randomUUID()});
+element("search-form").onsubmit = async event => {
+    event.preventDefault();
+    if (!state || busy) return;
+    const results = element("results");
+    try {
+        const query = encodeURIComponent(element("search-query").value);
+        const response = await fetch("/sessions/" + state.session + "/search?q=" + query);
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error);
+        results.replaceChildren(...payload.products.map(product => {
+            const item = document.createElement("li");
+            item.textContent = product.sku + " · " + product.grams + " g · " + money(product.cents);
+            return item;
+        }));
+        if (!payload.products.length) results.textContent = "No eligible results.";
+    } catch (error) {
+        results.textContent = error.message;
+    }
+};
 act();
 </script>
 </html>

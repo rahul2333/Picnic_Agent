@@ -28,8 +28,8 @@ fulfilment impact.
 |---|---|---|
 | Typed patches and authoritative draft construction | Let a model emit independent cart writes | Structured changes are auditable and replayable. They constrain the supported language and operations. |
 | Stock-bounded pack selection in cents | Take the top-ranked SKU for every need | The solver can combine packs and check hard constraints. Stock and prices are static within a demo snapshot. |
-| Exact aliases and controlled synonym expansion | Start with a dense index | Easy to measure and debug at this catalog size. Limited coverage outside the dictionary makes dense retrieval a useful future ablation. |
-| Small trained intent classifier for the main benchmark | Require a large external or local LLM | CPU-only replay is repeatable. The classifier only handles narrow serving corrections. Extend model scope once suitable evidence and data exist. |
+| Exact aliases and keyword search for product discovery | Default to lexical/dense rank fusion | Both full rankers reached 15/15 on the curated fixture. Keep dense search available for experiments and measure with wider vocabulary before promoting it. |
+| Small trained intent classifier or expanded grammar | Require a large external or local LLM | CPU-only replay is repeatable and both baselines matched on current fixtures. The optional pretrained comparison measures encoder adaptation separately. |
 | SQLite transactions and draft versions | Distributed saga | Atomic in the single-process demo. A real cross-service basket update would require an authoritative version and inventory semantics from the service owners. |
 
 ## Failure modes and release criteria
@@ -38,6 +38,7 @@ fulfilment impact.
 |---|---|
 | Unknown allergen label with an explicit exclusion | Block the item from candidate selection. |
 | Changed price or stock after review | Reject the stale revision and display the new diff before fresh approval. |
+| Locked SKU runs out or conflicts with an exclusion | Preserve the lock and block approval until the shopper changes it. |
 | Duplicate confirmation | Replay the saved result for the same session, version, and key. |
 | Competing edit | Reject writes based on an older version. |
 | Unclear instruction or timeout | Preserve the existing draft and request a supported, explicit command. |

@@ -17,6 +17,7 @@ class Goal:
     pantry: dict[str, int] = field(default_factory=dict)
     exclusions: set[str] = field(default_factory=set)
     budget: int | None = None
+    locks: dict[str, str] = field(default_factory=dict)
 
 
 def normalize(text, hybrid=False):
@@ -55,13 +56,20 @@ def parse(text, hybrid=False):
             patch.setdefault("exclude", []).append(match[1])
         elif match := re.fullmatch(r"pantry (\d{1,5})\s*g ([a-z ]+)", clause):
             patch.setdefault("pantry", {})[normalize(match[2], hybrid)] = int(match[1])
+        elif match := re.fullmatch(r"keep ([a-z]+-\d{2})", clause):
+            item = catalog().get(match[1])
+            if item is None:
+                raise ValueError("Unknown product to keep.")
+            patch.setdefault("locks", {})[item.concept] = item.sku
+        elif match := re.fullmatch(r"unlock ([a-z ]+)", clause):
+            patch.setdefault("locks", {})[normalize(match[1], hybrid)] = None
         else:
-            raise ValueError("Use a recipe and serving count, a budget, a pantry amount, or an exclusion.")
+            raise ValueError("Use a meal, budget, pantry, exclusion, or keep/unlock command.")
     return patch
 
 
 def apply_patch(goal, patch):
-    if not isinstance(patch, dict) or not patch or patch.keys() - {"meals", "pantry", "budget", "exclude"}:
+    if not isinstance(patch, dict) or not patch or patch.keys() - {"meals", "pantry", "budget", "exclude", "locks"}:
         raise ValueError("Unsupported change.")
     meals, pantry = patch.get("meals", {}), patch.get("pantry", {})
     exclusions, budget = patch.get("exclude", []), patch.get("budget", goal.budget)
@@ -77,10 +85,24 @@ def apply_patch(goal, patch):
         raise ValueError("Unknown exclusion. Please specify peanut, soy, milk, or wheat.")
     if budget is not None and (type(budget) is not int or not 1 <= budget <= 999999):
         raise ValueError("Enter a positive budget in euro.")
+    lock_changes = patch.get("locks", {})
+    if not isinstance(lock_changes, dict):
+        raise ValueError("Invalid product lock.")
+    locks = goal.locks.copy()
+    products = catalog() if lock_changes else {}
+    for concept, sku in lock_changes.items():
+        if concept not in CONCEPTS:
+            raise ValueError("Unknown ingredient to unlock.")
+        if sku is None:
+            locks.pop(concept, None)
+        elif isinstance(sku, str) and sku in products and products[sku].concept == concept:
+            locks[concept] = sku
+        else:
+            raise ValueError("Locked product must match the ingredient.")
     updated = {key: value for key, value in (goal.meals | meals).items() if value}
     if len(updated) > 3:
         raise ValueError("Choose up to three meals.")
-    return Goal(updated, goal.pantry | pantry, goal.exclusions | set(exclusions), budget)
+    return Goal(updated, goal.pantry | pantry, goal.exclusions | set(exclusions), budget, locks)
 
 
 def needs(goal):
@@ -116,7 +138,8 @@ def draft(goal, snapshot):
     products = catalog(snapshot)
     lines, missing = [], []
     for concept, grams in sorted(needs(goal).items()):
-        candidates = [p for p in retrieve(concept, products) if eligible(p, goal.exclusions)]
+        query = goal.locks.get(concept, concept)
+        candidates = [p for p in retrieve(query, products) if eligible(p, goal.exclusions)]
         picks = choose_packs(grams, candidates)
         if not picks:
             missing.append(concept)
@@ -128,6 +151,8 @@ def draft(goal, snapshot):
     reason = None
     if not goal.meals:
         reason = "choose_meals"
+    elif any(ingredient in goal.locks for ingredient in missing):
+        reason = "locked_product_unavailable"
     elif missing:
         reason = "missing_eligible_stock"
     elif goal.budget is None:

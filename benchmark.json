@@ -1,6 +1,12 @@
 {
   "split": "all",
   "hourly_rate": 0.5,
+  "runtime": {
+    "python": "3.14.4",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "concurrency": 1
+  },
   "rules_lexical": {
     "scenario_count": 160,
     "feasible": 134,
@@ -10,10 +16,10 @@
     "clarification_precision": 0.4,
     "clarification_recall": 1.0,
     "median_turns": 2.0,
-    "p95_turn_ms": 11.53,
-    "p95_mission_ms": 41.73,
-    "estimated_eur_per_conversation": 4.290042101274594e-06,
-    "estimated_eur_per_completion": 7.225334065304579e-06,
+    "p95_turn_ms": 11.66,
+    "p95_mission_ms": 43.43,
+    "estimated_eur_per_conversation": 4.067128817243631e-06,
+    "estimated_eur_per_completion": 6.84990116588401e-06,
     "correct_by_slice": {
       "routine": 27,
       "pantry": 14,
@@ -71,10 +77,10 @@
     "clarification_precision": 0.5,
     "clarification_recall": 1.0,
     "median_turns": 2.0,
-    "p95_turn_ms": 12.06,
-    "p95_mission_ms": 43.68,
-    "estimated_eur_per_conversation": 4.5911421018697895e-06,
-    "estimated_eur_per_completion": 6.801692002770058e-06,
+    "p95_turn_ms": 11.5,
+    "p95_mission_ms": 41.82,
+    "estimated_eur_per_conversation": 4.199053299089428e-06,
+    "estimated_eur_per_completion": 6.220819702354708e-06,
     "correct_by_slice": {
       "routine": 27,
       "pantry": 27,
@@ -110,6 +116,28 @@
       154
     ]
   },
+  "expanded_grammar": {
+    "scenario_count": 160,
+    "feasible": 134,
+    "correct_completions": 134,
+    "hard_violations": 0,
+    "correct_abstentions": 26,
+    "clarification_precision": 1.0,
+    "clarification_recall": 1.0,
+    "median_turns": 2.0,
+    "p95_turn_ms": 10.65,
+    "p95_mission_ms": 37.8,
+    "estimated_eur_per_conversation": 4.305924913448204e-06,
+    "estimated_eur_per_completion": 5.141402881729199e-06,
+    "correct_by_slice": {
+      "routine": 27,
+      "pantry": 27,
+      "stock": 27,
+      "exclusions": 27,
+      "quantity": 26
+    },
+    "failed_scenarios": []
+  },
   "classifier_base": {
     "scenario_count": 160,
     "feasible": 134,
@@ -119,10 +147,10 @@
     "clarification_precision": 0.5,
     "clarification_recall": 1.0,
     "median_turns": 2.0,
-    "p95_turn_ms": 11.64,
-    "p95_mission_ms": 43.28,
-    "estimated_eur_per_conversation": 4.580364758415575e-06,
-    "estimated_eur_per_completion": 6.785725568023074e-06,
+    "p95_turn_ms": 10.42,
+    "p95_mission_ms": 35.76,
+    "estimated_eur_per_conversation": 3.9075679714086515e-06,
+    "estimated_eur_per_completion": 5.788989587272077e-06,
     "correct_by_slice": {
       "routine": 27,
       "pantry": 27,
@@ -167,10 +195,10 @@
     "clarification_precision": 1.0,
     "clarification_recall": 1.0,
     "median_turns": 2.0,
-    "p95_turn_ms": 11.27,
-    "p95_mission_ms": 41.19,
-    "estimated_eur_per_conversation": 4.814711197872788e-06,
-    "estimated_eur_per_completion": 5.7489088929824335e-06,
+    "p95_turn_ms": 10.75,
+    "p95_mission_ms": 36.58,
+    "estimated_eur_per_conversation": 4.243382638176425e-06,
+    "estimated_eur_per_completion": 5.066725538121104e-06,
     "correct_by_slice": {
       "routine": 27,
       "pantry": 27,

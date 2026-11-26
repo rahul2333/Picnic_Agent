@@ -22,6 +22,8 @@ and trace** to inspect the diff, then approve the refreshed draft. Enter
 
 Alternatively, run `python -m weekbasket.demo` to reproduce the same workflow in
 the terminal, including the stale-approval and ineligible-product checks.
+Try `keep rice-02` before the stock change to require an explicit
+`unlock rijst` before the planner can recommend a replacement.
 
 ## Tests and benchmark
 
@@ -32,27 +34,66 @@ python -m weekbasket.evaluate --split holdout --fixtures holdout.jsonl
 python -m weekbasket.adapt intent-weights.json
 ```
 
-The [recorded benchmark](benchmark.json) compares four variants on identical
-fixtures: lexical rules, rules with controlled synonyms, a seed intent
-classifier, and the same classifier with synthetic phrase training. The
-estimate uses measured localhost wall time at an illustrative €0.50/hour
-and includes failed conversations. It does not represent a cloud bill.
+The [recorded benchmark](benchmark.json) compares five variants on identical
+fixtures. The estimate uses measured localhost wall time at an illustrative
+€0.50/hour and includes failed conversations. It does not represent a cloud bill.
+
+| Variant | Correct feasible baskets | Observed hard violations |
+|---|---:|---:|
+| Lexical rules | 95 / 134 | 0 |
+| Controlled synonyms, original grammar | 108 / 134 | 0 |
+| Controlled synonyms, expanded grammar | 134 / 134 | 0 |
+| Seed intent classifier | 108 / 134 | 0 |
+| Trained intent classifier | 134 / 134 | 0 |
+
+The expanded grammar matched the trained classifier on these fixtures. Keep
+both for comparison. The current fixture distribution gives no reason to pay
+LLM inference cost in the default basket path.
+
+## Optional pretrained-model experiments
+
+On a Python environment with a compatible PyTorch wheel, install the optional
+dependencies and reproduce the frozen versus fine-tuned encoder comparison
+and the lexical versus dense retrieval ablation.
+
+```sh
+python -m pip install -r requirements-ml.txt
+python -m weekbasket.transformer
+python -m weekbasket.search --output retrieval-benchmark.json
+python -m weekbasket.evaluate --split holdout --bert artifacts/bert/frozen_encoder --bert artifacts/bert/fine_tuned_encoder
+python -m weekbasket --bert artifacts/bert/fine_tuned_encoder --dense
+```
+
+- **Intent.** A [pinned miniature BERT](https://huggingface.co/google/bert_uncased_L-2_H-128_A-2/tree/30b0a37ccaaa32f332884b96992754e246e48c5f)
+  scored **33/48 with a frozen encoder** and **42/48 after fine-tuning** on
+  synthetic wording and recipe families held out from training. False positive
+  classifications fell from 15 to 6. Those are raw intent scores. The live
+  draft path separately requires an explicit recipe and serving count.
+  See the [intent report](transformer-benchmark.json) and [journey replay](holdout-benchmark.json).
+- **Discovery.** The [retrieval report](retrieval-benchmark.json) records 6/15
+  correct top results with aliases alone, 15/15 with keyword search, and 15/15
+  with lexical/dense rank fusion on this small curated set. Keyword search
+  stays the default because the extra inference bought no measured improvement.
+  Discovery is read-only and uses the same eligibility metadata as planning.
 
 An optional local open-weight-model path uses Ollama. Use a model already
 installed on your machine:
 
 ```sh
-python -m weekbasket --model gemma4:latest
-python -m weekbasket.evaluate --split holdout --model gemma4:latest
+ollama pull qwen2.5:0.5b
+python -m weekbasket --model qwen2.5:0.5b
+python -m weekbasket.evaluate --split holdout --model qwen2.5:0.5b
 ```
 
-The open-weight model is prompted, not LoRA-tuned. Accepted output must match
-the recipe and count in the explicit meal command. The measured adaptation
-is a small Naive Bayes classifier trained on 19 synthetic phrases. With so few
-canonical command forms, a compact deterministic grammar is a plausible
-deployment choice and the classifier is an experiment in reject behavior.
-Controlled synonyms such as *garbanzo* are the tested retrieval extension.
-An embedding index and a same-base LLM fine-tuning comparison remain open.
+The optional Qwen path uses prompting. The fine-tuning comparison uses the
+smaller BERT intent encoder. Both retain the same explicit-operation boundary.
+The standard-library demo uses the Naive Bayes classifier trained on 19
+synthetic phrases for assisted wording.
+
+On the [60-journey holdout](holdout-benchmark.json), both BERT variants
+completed **50/50** feasible baskets. Prompted Qwen completed **48/50**, with
+**351.06 ms** p95 per edit on the recorded machine. Raw classification gains
+from fine-tuning did not carry through to the already constrained basket flow.
 
 ## Architecture
 

@@ -1,0 +1,32 @@
+{
+  "model": "google/bert_uncased_L-2_H-128_A-2",
+  "revision": "30b0a37ccaaa32f332884b96992754e246e48c5f",
+  "seed": 159,
+  "train_examples": 180,
+  "frozen_encoder": {
+    "correct": 33,
+    "examples": 48,
+    "confusion": {
+      "actual_0_predicted_0": 15,
+      "actual_0_predicted_1": 15,
+      "actual_1_predicted_0": 0,
+      "actual_1_predicted_1": 18
+    },
+    "mean_inference_ms": 1.895,
+    "train_seconds": 1.22,
+    "trainable_parameters": 258
+  },
+  "fine_tuned_encoder": {
+    "correct": 42,
+    "examples": 48,
+    "confusion": {
+      "actual_0_predicted_0": 24,
+      "actual_0_predicted_1": 6,
+      "actual_1_predicted_0": 0,
+      "actual_1_predicted_1": 18
+    },
+    "mean_inference_ms": 1.705,
+    "train_seconds": 6.38,
+    "trainable_parameters": 4386178
+  }
+}

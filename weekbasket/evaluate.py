@@ -5,12 +5,13 @@ from collections import Counter
 import json
 import math
 from pathlib import Path
+import platform
 import random
 from statistics import median
 from tempfile import TemporaryDirectory
 import time
 
-from .adapt import BASE, IntentClassifier, train
+from .adapt import BASE, IntentClassifier, meal_edit, train
 from .catalog import RECIPES, catalog
 from .model import Ollama
 from .service import Conflict, Service
@@ -134,6 +135,11 @@ def percentile(values, fraction):
     return round(sorted(values)[max(0, math.ceil(len(values) * fraction) - 1)], 2)
 
 
+def grammar(text, _goal):
+    recipe, servings = meal_edit(text)
+    return {"meals": {recipe: servings}}
+
+
 def run(cases, synonyms=False, model=None, hourly_rate=None):
     with TemporaryDirectory() as directory:
         service = Service(Path(directory) / "benchmark.sqlite", synonyms, model)
@@ -164,6 +170,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=("dev", "holdout", "all"), default="all")
     parser.add_argument("--model", help="Ollama base or adapter model name")
+    parser.add_argument("--bert", type=Path, action="append", default=[],
+                        help="Include a trained encoder directory. Repeat to compare variants.")
     parser.add_argument("--hourly-rate", type=float, help="Assumed EUR/hour for localhost compute")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--fixtures", type=Path)
@@ -173,19 +181,29 @@ def main():
     if args.fixtures:
         args.fixtures.write_text("".join(json.dumps(case) + "\n" for case in cases), encoding="utf-8")
     report = {"split": args.split, "hourly_rate": args.hourly_rate,
+              "runtime": {"python": platform.python_version(), "platform": platform.platform(),
+                          "processor": platform.processor(), "concurrency": 1},
               "rules_lexical": run(cases, hourly_rate=args.hourly_rate),
               "rules_synonyms": run(cases, True, hourly_rate=args.hourly_rate),
+              "expanded_grammar": run(cases, True, grammar, args.hourly_rate),
               "classifier_base": run(cases, True, IntentClassifier(BASE), args.hourly_rate),
               "classifier_adapted": run(cases, True, IntentClassifier(train()), args.hourly_rate)}
     if args.model:
         report["local_model"] = {"name": args.model, **run(cases, True, Ollama(args.model), args.hourly_rate)}
+    if args.bert:
+        from .transformer import BertIntent
+
+        report["bert"] = {path.name: run(cases, True, BertIntent(path), args.hourly_rate)
+                          for path in args.bert}
     payload = json.dumps(report, indent=2) + "\n"
     if args.output:
         args.output.write_text(payload, encoding="utf-8")
     print(payload, end="")
     if args.gate:
         candidate = report["classifier_adapted"]
-        if candidate["hard_violations"] or candidate["failed_scenarios"]:
+        if any(report[variant]["hard_violations"] for variant in (
+            "rules_lexical", "rules_synonyms", "expanded_grammar", "classifier_base", "classifier_adapted"
+        )) or candidate["failed_scenarios"]:
             raise SystemExit("Basket integrity or completion regression.")
         if candidate["correct_abstentions"] != sum(not case["feasible"] for case in cases):
             raise SystemExit("Infeasible mission regression.")

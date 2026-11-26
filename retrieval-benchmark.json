@@ -1,0 +1,359 @@
+{
+  "aliases": {
+    "queries": 15,
+    "hits_at_1": 6,
+    "hits_at_5": 6,
+    "mean_query_ms": 0.816,
+    "cases": [
+      {
+        "query": "rice-02",
+        "expected": "rice",
+        "returned": [
+          "rice"
+        ]
+      },
+      {
+        "query": "rijst",
+        "expected": "rice",
+        "returned": [
+          "rice"
+        ]
+      },
+      {
+        "query": "wortel",
+        "expected": "carrot",
+        "returned": [
+          "carrot"
+        ]
+      },
+      {
+        "query": "spinazie",
+        "expected": "spinach",
+        "returned": [
+          "spinach"
+        ]
+      },
+      {
+        "query": "havermout",
+        "expected": "oats",
+        "returned": [
+          "oats"
+        ]
+      },
+      {
+        "query": "apple",
+        "expected": "apple",
+        "returned": [
+          "apple"
+        ]
+      },
+      {
+        "query": "spaghetti",
+        "expected": "pasta",
+        "returned": []
+      },
+      {
+        "query": "hummus ingredient",
+        "expected": "chickpeas",
+        "returned": []
+      },
+      {
+        "query": "rolled porridge grain",
+        "expected": "oats",
+        "returned": []
+      },
+      {
+        "query": "soy bean curd",
+        "expected": "tofu",
+        "returned": []
+      },
+      {
+        "query": "baked starchy tuber",
+        "expected": "potato",
+        "returned": []
+      },
+      {
+        "query": "passata",
+        "expected": "tomato",
+        "returned": []
+      },
+      {
+        "query": "fermented dairy snack",
+        "expected": "yogurt",
+        "returned": []
+      },
+      {
+        "query": "leafy cooking greens",
+        "expected": "spinach",
+        "returned": []
+      },
+      {
+        "query": "orange crunchy root",
+        "expected": "carrot",
+        "returned": []
+      }
+    ]
+  },
+  "keywords": {
+    "queries": 15,
+    "hits_at_1": 15,
+    "hits_at_5": 15,
+    "mean_query_ms": 0.749,
+    "cases": [
+      {
+        "query": "rice-02",
+        "expected": "rice",
+        "returned": [
+          "rice"
+        ]
+      },
+      {
+        "query": "rijst",
+        "expected": "rice",
+        "returned": [
+          "rice"
+        ]
+      },
+      {
+        "query": "wortel",
+        "expected": "carrot",
+        "returned": [
+          "carrot"
+        ]
+      },
+      {
+        "query": "spinazie",
+        "expected": "spinach",
+        "returned": [
+          "spinach"
+        ]
+      },
+      {
+        "query": "havermout",
+        "expected": "oats",
+        "returned": [
+          "oats"
+        ]
+      },
+      {
+        "query": "apple",
+        "expected": "apple",
+        "returned": [
+          "apple"
+        ]
+      },
+      {
+        "query": "spaghetti",
+        "expected": "pasta",
+        "returned": [
+          "pasta"
+        ]
+      },
+      {
+        "query": "hummus ingredient",
+        "expected": "chickpeas",
+        "returned": [
+          "chickpeas"
+        ]
+      },
+      {
+        "query": "rolled porridge grain",
+        "expected": "oats",
+        "returned": [
+          "oats"
+        ]
+      },
+      {
+        "query": "soy bean curd",
+        "expected": "tofu",
+        "returned": [
+          "tofu"
+        ]
+      },
+      {
+        "query": "baked starchy tuber",
+        "expected": "potato",
+        "returned": [
+          "potato"
+        ]
+      },
+      {
+        "query": "passata",
+        "expected": "tomato",
+        "returned": [
+          "tomato"
+        ]
+      },
+      {
+        "query": "fermented dairy snack",
+        "expected": "yogurt",
+        "returned": [
+          "yogurt"
+        ]
+      },
+      {
+        "query": "leafy cooking greens",
+        "expected": "spinach",
+        "returned": [
+          "spinach"
+        ]
+      },
+      {
+        "query": "orange crunchy root",
+        "expected": "carrot",
+        "returned": [
+          "carrot"
+        ]
+      }
+    ]
+  },
+  "hybrid": {
+    "queries": 15,
+    "hits_at_1": 15,
+    "hits_at_5": 15,
+    "mean_query_ms": 1.969,
+    "cases": [
+      {
+        "query": "rice-02",
+        "expected": "rice",
+        "returned": [
+          "rice"
+        ]
+      },
+      {
+        "query": "rijst",
+        "expected": "rice",
+        "returned": [
+          "rice"
+        ]
+      },
+      {
+        "query": "wortel",
+        "expected": "carrot",
+        "returned": [
+          "carrot"
+        ]
+      },
+      {
+        "query": "spinazie",
+        "expected": "spinach",
+        "returned": [
+          "spinach"
+        ]
+      },
+      {
+        "query": "havermout",
+        "expected": "oats",
+        "returned": [
+          "oats"
+        ]
+      },
+      {
+        "query": "apple",
+        "expected": "apple",
+        "returned": [
+          "apple"
+        ]
+      },
+      {
+        "query": "spaghetti",
+        "expected": "pasta",
+        "returned": [
+          "pasta",
+          "lentils",
+          "onion",
+          "tomato",
+          "potato"
+        ]
+      },
+      {
+        "query": "hummus ingredient",
+        "expected": "chickpeas",
+        "returned": [
+          "chickpeas",
+          "onion",
+          "lentils",
+          "pepper",
+          "tomato"
+        ]
+      },
+      {
+        "query": "rolled porridge grain",
+        "expected": "oats",
+        "returned": [
+          "oats",
+          "spinach",
+          "peas",
+          "carrot",
+          "lentils"
+        ]
+      },
+      {
+        "query": "soy bean curd",
+        "expected": "tofu",
+        "returned": [
+          "tofu",
+          "tomato",
+          "lentils",
+          "potato",
+          "pasta"
+        ]
+      },
+      {
+        "query": "baked starchy tuber",
+        "expected": "potato",
+        "returned": [
+          "potato",
+          "onion",
+          "carrot",
+          "tomato",
+          "lentils"
+        ]
+      },
+      {
+        "query": "passata",
+        "expected": "tomato",
+        "returned": [
+          "tomato",
+          "lentils",
+          "peas",
+          "chickpeas",
+          "oats"
+        ]
+      },
+      {
+        "query": "fermented dairy snack",
+        "expected": "yogurt",
+        "returned": [
+          "yogurt",
+          "potato",
+          "tofu",
+          "carrot",
+          "pasta"
+        ]
+      },
+      {
+        "query": "leafy cooking greens",
+        "expected": "spinach",
+        "returned": [
+          "spinach",
+          "onion",
+          "carrot",
+          "tomato",
+          "apple"
+        ]
+      },
+      {
+        "query": "orange crunchy root",
+        "expected": "carrot",
+        "returned": [
+          "carrot",
+          "spinach",
+          "apple",
+          "tomato",
+          "onion"
+        ]
+      }
+    ]
+  }
+}

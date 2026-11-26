@@ -1,0 +1,227 @@
+{
+  "split": "holdout",
+  "hourly_rate": 0.5,
+  "runtime": {
+    "python": "3.14.4",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "concurrency": 1
+  },
+  "rules_lexical": {
+    "scenario_count": 60,
+    "feasible": 50,
+    "correct_completions": 35,
+    "hard_violations": 0,
+    "correct_abstentions": 10,
+    "clarification_precision": 0.4,
+    "clarification_recall": 1.0,
+    "median_turns": 2.0,
+    "p95_turn_ms": 9.6,
+    "p95_mission_ms": 34.0,
+    "estimated_eur_per_conversation": 3.40963796123914e-06,
+    "estimated_eur_per_completion": 5.845093647838526e-06,
+    "correct_by_slice": {
+      "routine": 10,
+      "stock": 10,
+      "exclusions": 10,
+      "pantry": 5
+    },
+    "failed_scenarios": [
+      100,
+      103,
+      106,
+      112,
+      115,
+      118,
+      124,
+      127,
+      130,
+      136,
+      139,
+      142,
+      148,
+      151,
+      154
+    ]
+  },
+  "rules_synonyms": {
+    "scenario_count": 60,
+    "feasible": 50,
+    "correct_completions": 40,
+    "hard_violations": 0,
+    "correct_abstentions": 10,
+    "clarification_precision": 0.5,
+    "clarification_recall": 1.0,
+    "median_turns": 2.0,
+    "p95_turn_ms": 9.28,
+    "p95_mission_ms": 34.88,
+    "estimated_eur_per_conversation": 3.568424539278365e-06,
+    "estimated_eur_per_completion": 5.3526368089175475e-06,
+    "correct_by_slice": {
+      "routine": 10,
+      "pantry": 10,
+      "stock": 10,
+      "exclusions": 10
+    },
+    "failed_scenarios": [
+      100,
+      106,
+      112,
+      118,
+      124,
+      130,
+      136,
+      142,
+      148,
+      154
+    ]
+  },
+  "expanded_grammar": {
+    "scenario_count": 60,
+    "feasible": 50,
+    "correct_completions": 50,
+    "hard_violations": 0,
+    "correct_abstentions": 10,
+    "clarification_precision": 1.0,
+    "clarification_recall": 1.0,
+    "median_turns": 2.0,
+    "p95_turn_ms": 10.6,
+    "p95_mission_ms": 38.21,
+    "estimated_eur_per_conversation": 4.256410415379193e-06,
+    "estimated_eur_per_completion": 5.107692498455031e-06,
+    "correct_by_slice": {
+      "quantity": 10,
+      "routine": 10,
+      "pantry": 10,
+      "stock": 10,
+      "exclusions": 10
+    },
+    "failed_scenarios": []
+  },
+  "classifier_base": {
+    "scenario_count": 60,
+    "feasible": 50,
+    "correct_completions": 40,
+    "hard_violations": 0,
+    "correct_abstentions": 10,
+    "clarification_precision": 0.5,
+    "clarification_recall": 1.0,
+    "median_turns": 2.0,
+    "p95_turn_ms": 10.24,
+    "p95_mission_ms": 36.07,
+    "estimated_eur_per_conversation": 3.871854630199744e-06,
+    "estimated_eur_per_completion": 5.8077819452996165e-06,
+    "correct_by_slice": {
+      "routine": 10,
+      "pantry": 10,
+      "stock": 10,
+      "exclusions": 10
+    },
+    "failed_scenarios": [
+      100,
+      106,
+      112,
+      118,
+      124,
+      130,
+      136,
+      142,
+      148,
+      154
+    ]
+  },
+  "classifier_adapted": {
+    "scenario_count": 60,
+    "feasible": 50,
+    "correct_completions": 50,
+    "hard_violations": 0,
+    "correct_abstentions": 10,
+    "clarification_precision": 1.0,
+    "clarification_recall": 1.0,
+    "median_turns": 2.0,
+    "p95_turn_ms": 10.68,
+    "p95_mission_ms": 37.26,
+    "estimated_eur_per_conversation": 4.310675928502827e-06,
+    "estimated_eur_per_completion": 5.172811114203391e-06,
+    "correct_by_slice": {
+      "quantity": 10,
+      "routine": 10,
+      "pantry": 10,
+      "stock": 10,
+      "exclusions": 10
+    },
+    "failed_scenarios": []
+  },
+  "local_model": {
+    "name": "qwen2.5:0.5b",
+    "scenario_count": 60,
+    "feasible": 50,
+    "correct_completions": 48,
+    "hard_violations": 0,
+    "correct_abstentions": 10,
+    "clarification_precision": 0.8333333333333334,
+    "clarification_recall": 1.0,
+    "median_turns": 2.0,
+    "p95_turn_ms": 351.06,
+    "p95_mission_ms": 397.13,
+    "estimated_eur_per_conversation": 1.6037637271370774e-05,
+    "estimated_eur_per_completion": 2.0047046589213468e-05,
+    "correct_by_slice": {
+      "routine": 10,
+      "pantry": 10,
+      "stock": 10,
+      "exclusions": 10,
+      "quantity": 8
+    },
+    "failed_scenarios": [
+      100,
+      112
+    ]
+  },
+  "bert": {
+    "frozen_encoder": {
+      "scenario_count": 60,
+      "feasible": 50,
+      "correct_completions": 50,
+      "hard_violations": 0,
+      "correct_abstentions": 10,
+      "clarification_precision": 1.0,
+      "clarification_recall": 1.0,
+      "median_turns": 2.0,
+      "p95_turn_ms": 12.16,
+      "p95_mission_ms": 36.74,
+      "estimated_eur_per_conversation": 4.171593288278759e-06,
+      "estimated_eur_per_completion": 5.0059119459345105e-06,
+      "correct_by_slice": {
+        "quantity": 10,
+        "routine": 10,
+        "pantry": 10,
+        "stock": 10,
+        "exclusions": 10
+      },
+      "failed_scenarios": []
+    },
+    "fine_tuned_encoder": {
+      "scenario_count": 60,
+      "feasible": 50,
+      "correct_completions": 50,
+      "hard_violations": 0,
+      "correct_abstentions": 10,
+      "clarification_precision": 1.0,
+      "clarification_recall": 1.0,
+      "median_turns": 2.0,
+      "p95_turn_ms": 11.69,
+      "p95_mission_ms": 35.87,
+      "estimated_eur_per_conversation": 4.050124998751993e-06,
+      "estimated_eur_per_completion": 4.860149998502392e-06,
+      "correct_by_slice": {
+        "quantity": 10,
+        "routine": 10,
+        "pantry": 10,
+        "stock": 10,
+        "exclusions": 10
+      },
+      "failed_scenarios": []
+    }
+  }
+}

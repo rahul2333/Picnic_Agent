@@ -9,6 +9,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from weekbasket.__main__ import handler_for
+from weekbasket.adapt import IntentClassifier, train
 from weekbasket.catalog import Product, catalog
 from weekbasket.evaluate import scenarios, violations
 from weekbasket.planning import choose_packs, eligible, retrieve
@@ -60,6 +61,17 @@ class WeekbasketTest(unittest.TestCase):
         with self.assertRaises(Conflict):
             self.service.confirm(self.session, 2, "infeasible")
 
+    def test_locked_pack_requires_new_customer_choice_if_unavailable(self):
+        initial = self.service.edit(self.session, 1, SAMPLE + "; keep rice-02")
+        self.assertTrue(initial["draft"]["ready"])
+        refreshed = self.service.refresh(self.session, initial["version"])
+        self.assertEqual(refreshed["goal"]["locks"], {"rice": "rice-02"})
+        self.assertEqual(refreshed["draft"]["missing"], ["rice"])
+        with self.assertRaises(Conflict):
+            self.service.confirm(self.session, refreshed["version"], "locked")
+        resolved = self.service.edit(self.session, refreshed["version"], "unlock rijst")
+        self.assertTrue(resolved["draft"]["ready"])
+
     def test_invalid_edit_is_atomic(self):
         with self.assertRaises(ValueError):
             self.service.edit(self.session, 1, "tomato pasta for 4; no unspecified")
@@ -72,6 +84,17 @@ class WeekbasketTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unchanged"):
             service.edit(self.session, 1, "Cook something", model_assist=True)
         self.assertEqual(service.read(self.session)["version"], 1)
+
+    def test_intent_assist_does_not_accept_unparsed_constraints(self):
+        service = Service(self.db, model=IntentClassifier(train()))
+        view = service.edit(self.session, 1, SAMPLE)
+        with self.assertRaises(ValueError):
+            service.edit(self.session, view["version"],
+                         "Please adjust chickpea rice to 5 portions unless it contains soy", True)
+        changed = service.edit(self.session, view["version"],
+                               "Please adjust chickpea rice to 5 portions", True)
+        self.assertEqual(changed["goal"]["meals"]["chickpea rice"], 5)
+        self.assertEqual(changed["goal"]["exclusions"], ["peanut"])
 
     def test_retrieval_and_eligibility(self):
         products = catalog()
@@ -114,6 +137,11 @@ class WeekbasketTest(unittest.TestCase):
                 view = post("/sessions", {})
                 path = "/sessions/" + view["session"]
                 latest = post(path + "/edit", {"text": SAMPLE, "version": 1})
+                with urlopen(root + path + "/search?q=rijst", timeout=5) as response:
+                    products = json.load(response)["products"]
+                self.assertTrue(products)
+                self.assertTrue(all(item["sku"].startswith("rice-") for item in products))
+                self.assertNotIn("rice-00", {item["sku"] for item in products})
                 with self.assertRaises(HTTPError) as error:
                     post(path + "/confirm", {"key": "test", "version": 1})
                 self.assertEqual(error.exception.code, 409)
